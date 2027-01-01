@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#bfe8ff">
+  <meta name="robots" content="noindex">
+  <title>Kurabiye Kasabası</title>
+  <link rel="stylesheet" href="style.css?v=20270101204640">
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <!-- Oyun içi göstergeler -->
+  <div id="hud" class="hidden">
+    <div id="topbar">
+      <div id="badge">🐱</div>
+      <div id="score">
+        <span id="sc-d" title="Yuvaya taşınan hazine">🎁 <b>0/3</b></span>
+        <span id="sc-k" title="Yakalama">🐶 <b>0/3</b></span>
+      </div>
+      <div id="timer">2:30</div>
+    </div>
+    <div id="arrows"></div>
+    <div id="toast"></div>
+    <div id="bigclock" class="hidden"><span>⏰</span><b>10</b></div>
+    <div id="tutor" class="hidden"><span id="tutor-ico">👆</span><span id="tutor-txt"></span></div>
+    <button id="tutor-skip" class="hidden" type="button">Atla ▶</button>
+    <div id="stick"><div id="knob"></div></div>
+    <button id="act" type="button"><span id="act-ico">🐾</span><span id="act-txt"></span></button>
+    <button id="boost" type="button" class="hidden"><span id="boost-ico">🚀</span><span id="boost-txt">Koş!</span></button>
+    <button id="mouse" type="button" class="hidden"><span id="mouse-ico">🐭</span><span id="mouse-txt">× 2</span></button>
+  </div>
+
+  <!-- Rol kartı ve geri sayım (oyunun üstünde, yarı saydam) -->
+  <div id="intro" class="hidden">
+    <div id="intro-card">
+      <div id="intro-ico">🐱</div>
+      <div id="intro-title">Sen HIRSIZ KEDİSİN!</div>
+      <div id="intro-goal"></div>
+    </div>
+    <div id="count" class="hidden">3</div>
+  </div>
+
+  <!-- Menü ekranları -->
+  <div id="overlay">
+    <section id="s-home" class="screen">
+      <h1>🍪 Kurabiye Kasabası</h1>
+      <div class="heroes"><span>🐱</span><span class="vs">🆚</span><span>🐶</span></div>
+      <div class="row">
+        <button class="big green" id="b-create" type="button" disabled>🏠 Oda Kur</button>
+        <button class="big blue" id="b-join" type="button" disabled>🔑 Katıl</button>
+        <button class="big yellow" id="b-solo" type="button">🤖 Tek Başına</button>
+      </div>
+      <div id="conn" class="note">😴 Kasaba hazırlanıyor…</div>
+      <div class="links">
+        <button class="link" id="b-tutor" type="button">🎓 Nasıl oynanır?</button>
+        <button class="link" id="b-costume" type="button">👕 Kostümler <span id="star-total">⭐ 0</span></button>
+      </div>
+    </section>
+
+    <section id="s-mode" class="screen hidden">
+      <h2>Hangi oyun?</h2>
+      <div class="row">
+        <button class="big yellow" id="b-easy" type="button">🐣 Kolay<small>küçükler için</small></button>
+        <button class="big green" id="b-normal" type="button">⭐ Normal<small>büyükler için</small></button>
+      </div>
+      <button class="link" data-home type="button">◀ Geri</button>
+    </section>
+
+    <section id="s-role" class="screen hidden">
+      <h2>Kim olmak istersin?</h2>
+      <div class="row">
+        <button class="big blue" id="b-role-police" type="button">🐶 Polis</button>
+        <button class="big yellow" id="b-role-thief" type="button">🐱 Kedi</button>
+        <button class="big green" id="b-role-any" type="button">🎲 Sürpriz</button>
+      </div>
+      <div class="note">Oyun boyunca aynı rolde kalırsın.</div>
+      <button class="link" data-home type="button">◀ Geri</button>
+    </section>
+
+    <section id="s-costume" class="screen hidden">
+      <h2>Kostümler · <span id="c-stars">⭐ 0</span></h2>
+      <div id="c-list" class="row"></div>
+      <div class="note">Maç oynadıkça yıldız birikir, yeni kostümler açılır.</div>
+      <button class="link" data-home type="button">◀ Geri</button>
+    </section>
+
+    <section id="s-wait" class="screen hidden">
+      <h2>Oda numaran</h2>
+      <div id="code">----</div>
+      <div class="note">Arkadaşın "Katıl"a basıp bu numarayı yazsın.</div>
+      <div class="note" id="wait-hint"></div>
+      <div class="dots">⏳ Arkadaşın bekleniyor…</div>
+      <button class="link" data-leave type="button">✖ Vazgeç</button>
+    </section>
+
+    <section id="s-join" class="screen hidden">
+      <h2>Oda numarasını yaz</h2>
+      <div id="digits"><span></span><span></span><span></span><span></span></div>
+      <div id="join-err" class="err"></div>
+      <div id="pad"></div>
+      <button class="link" data-home type="button">◀ Geri</button>
+    </section>
+
+    <section id="s-round" class="screen hidden">
+      <div id="r-ico" class="huge">🎉</div>
+      <h2 id="r-title"></h2>
+      <div id="r-stars" class="stars"></div>
+      <div id="r-next" class="note"></div>
+      <div id="r-level" class="note"></div>
+    </section>
+
+    <section id="s-match" class="screen hidden">
+      <div id="m-ico" class="huge">🏆</div>
+      <h2 id="m-title"></h2>
+      <div class="totals">
+        <div><span>Sen</span><b id="m-me">0</b></div>
+        <div><span id="m-op-name">Arkadaşın</span><b id="m-op">0</b></div>
+      </div>
+      <div id="m-stars" class="note"></div>
+      <div id="m-note" class="note"></div>
+      <div class="row">
+        <button class="big green" id="b-again" type="button">🔁 Tekrar Oyna</button>
+        <button class="big gray" data-leave type="button">🚪 Çık</button>
+      </div>
+    </section>
+
+    <section id="s-pause" class="screen hidden">
+      <div class="huge">📡</div>
+      <h2>Bağlantı koptu</h2>
+      <div class="note">Bekleniyor… <b id="pause-left">20</b></div>
+    </section>
+
+    <section id="s-left" class="screen hidden">
+      <div class="huge">👋</div>
+      <h2>Arkadaşın oyundan çıktı</h2>
+      <button class="big green" data-home type="button">Tamam</button>
+    </section>
+  </div>
+
+  <div id="rotate"><div>📱</div><p>Telefonu yan çevir</p></div>
+
+  <script src="ayar.js?v=20270101204640"></script>
+  <script type="module" src="js/main.js?v=20270101204640"></script>
+</body>
+</html>
